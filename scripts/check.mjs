@@ -1,3 +1,4 @@
+import { verifyReport } from "./verify-report.mjs";
 // Node 22+. No wallet, signer, third-party packages or automatic payment retries.
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
@@ -48,6 +49,11 @@ export function verifyContent(report, expectedId) {
     receiptId,
     observedAt,
     block: content.blockNumber,
+    blockHash: content.blockHash ?? null,
+    rulesetVersion: content.assessment.rulesetVersion,
+    symbol: content.subject.symbol,
+    decimals: content.subject.decimals,
+    control: content.control ?? null,
     address: content.subject.address,
     assessment: content.assessment.status,
     observations: content.findings.map((f) => ({
@@ -103,7 +109,20 @@ async function main(args) {
       response.headers.get("x-evidenode-result") === kind,
     "Report unavailable or unexpected type. Do not repurchase.",
   );
-  const report = verifyContent(await response.json(), id);
+  const raw = await response.json();
+  const report = verifyContent(raw, id);
+  const proof = response.headers.get("x-evidenode-signature");
+  if (proof || report.rulesetVersion !== "1.0" || !id) {
+    const keys = await request(origin + "/.well-known/jwks.json");
+    check(keys.ok, "Public keys unavailable");
+    const verified = verifyReport(
+      raw,
+      proof,
+      await keys.json(),
+      id ? "report" : "sample",
+    );
+    report.issuer = { verified: verified.verified, kid: verified.kid };
+  } else report.issuer = { verified: false, reason: "legacy_unsigned_receipt" };
   if (id) return { kind, report };
   check(
     report.address.toLowerCase() === asset.toLowerCase(),
@@ -135,14 +154,14 @@ async function main(args) {
     challenge.status === 402 && challenge.headers.has("payment-required"),
     "Missing 402 challenge",
   );
-  const quote = verifyQuote(
-    JSON.parse(
-      Buffer.from(
-        challenge.headers.get("payment-required"),
-        "base64",
-      ).toString(),
-    ),
+  const header = JSON.parse(
+    Buffer.from(challenge.headers.get("payment-required"), "base64").toString(),
   );
+  check(
+    canonical(await challenge.json()) === canonical(header),
+    "402 JSON and header disagree",
+  );
+  const quote = verifyQuote(header);
   return { kind, report, unsignedQuote: quote, signed: false, paid: false };
 }
 if (

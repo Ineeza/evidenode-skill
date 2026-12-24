@@ -12,7 +12,7 @@ cd evidenode-skill
 node scripts/check.mjs
 ```
 
-The check compares the unsigned quote against the expected seller, asset and amount. It cannot sign or send a payment. Pass a purchased receipt ID as the only argument to verify its content instead.
+The check verifies the signed sample with the issuer's public keys, compares the 402 JSON with the header and checks the expected seller, asset and amount. Ruleset 1.1 reports include the block hash and separate owner, implementation and admin observations. A proxy finding of `not_detected` covers one test only. Keep the report JSON and the X-Evidenode-Signature header together. It cannot sign or send a payment. Pass a purchased receipt ID as the only argument to verify its content instead.
 
 ## Install
 

@@ -28,6 +28,6 @@ For a zero-spend test with Node 22, run `node scripts/check.mjs` from the skill 
 
 ## Report back
 
-Include the mode, subject address, blockNumber, observedAt, assessment and warning, failed or unknown findings with their RPC methods. Keep the receipt ID separate from the payment hash. Link to /evidence/{id} only for a retrieved report. The ID is a content hash, not a signed attestation. Distinguish an unavailable check from a pass.
+Retain the JSON and its X-Evidenode-Signature header together. Use /verify-report.mjs with the trusted /.well-known/jwks.json keys. Distinguish sample and report signatures. Legacy receipts may be unsigned. Include the mode, subject address, symbol, decimals, blockNumber, blockHash, observedAt, control, ruleset version, assessment and warning, failed or unknown findings with their RPC methods. Keep the receipt ID separate from the payment hash. Link to /evidence/{id} only for a retrieved report. The ID is a content hash, not a signed attestation. Distinguish an unavailable check from a pass.
 
-These checks cover runtime code, metadata, owner() and common proxy patterns. They cannot establish safety, liquidity, sellability or full administrative control. Do not initiate swaps or grant spending authority based on the findings.
+Treat not_detected as absence of one pattern only. Inspect implementation and admin addresses separately from owner(). These checks cover runtime code, metadata, owner() and common proxy patterns. They cannot establish safety, liquidity, sellability or full administrative control. Do not initiate swaps or grant spending authority based on the findings.
