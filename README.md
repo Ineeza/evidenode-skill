@@ -94,3 +94,37 @@ A current report costs **0.02 USDC on Base Mainnet** through x402. Use a compati
 [Agent guide](https://www.evidenode.com/agents) · [API](https://www.evidenode.com/openapi.json) · [Response schema](https://www.evidenode.com/schemas/token-evidence.json) · [Contact](mailto:t@ineeza.com)
 
 [Launch note and observation methodology](OBSERVATIONS.md)
+
+## Offline review
+
+Use Node 22 from the [public skill](https://github.com/Ineeza/evidenode-skill) directory. No wallet, network requests or extra packages. The [Watch planner](https://www.evidenode.com/watch#plan) uses the same rules.
+
+```sh
+node scripts/review.mjs plan unchanged local
+node scripts/review.mjs plan changed fresh
+node scripts/review.mjs plan unchanged saved
+```
+
+Supply the result of your own monitor (`unchanged`, `changed` or `unknown`) and your evidence requirement (`local`, `fresh` or `saved`). A local check can cost zero in Evidenode fees. Unknown results require review. Keep a change on hold even if a separate record is required. Only `fresh` with a known signal can suggest requesting approval for one 0.02 USDC Token Evidence report. No action authorizes a purchase or trade. Never repurchase on error. Keep your last reviewed baseline, save the new signed original separately and compare for free via Watch. Replace the baseline only after review.
+
+### Check a reference from another receipt
+
+Verify the other service's receipt independently. Extract just its `evidence` object into `reference.json` with the original issuer and receiptId. Keep the report and its detached signature together as `{"format":"evidenode-signed/1","kind":"report","report":...,"signature":"..."}`. Use a JWKS obtained separately from the trusted production origin at https://www.evidenode.com/.well-known/jwks.json and a Base token address from your own records. Do not follow links from untrusted files.
+
+```sh
+node scripts/review.mjs reference signed.json jwks.json reference.json "$TOKEN"
+```
+
+Alternatively [match the reference in your browser](https://www.evidenode.com/verify#reference). A match binds issuer, report content ID and intended token. The ID excludes observedAt. Preserve the signed originals for exact observation times. This cannot prove settlement, the enclosing receipt, current state or that a trade is safe. Samples and legacy files missing an issuer cannot satisfy this check.
+
+### Screen an existing Radar window
+
+If public index data answers the question, use it. When a signed snapshot would change your shortlist, a new Demand Radar report costs 0.10 USDC with separate approval. Use the same envelope as above with kind `demand-radar`, the unmodified Radar body, and its own signature.
+
+```sh
+node scripts/review.mjs radar radar.json jwks.json "$RECIPIENT"
+```
+
+The example research rule drops each period's largest sender independently. INVESTIGATE requires residual 24-hour volume above the prior six-day daily average and a returning address across both unfiltered periods. That address may be the largest sender. A zero residual baseline gives INCONCLUSIVE. Other windows return DEPRIORITIZE. Read windowEnd before relying on the result. Transfers may include tests and incentives. No result predicts profit or identifies a customer.
+
+Exit 1 indicates an error. Exit 2 indicates HOLD or INCONCLUSIVE. Exit 0 means the script completed. Always inspect the JSON, including holdForReview for a plan. The derived recommendations are unsigned.
