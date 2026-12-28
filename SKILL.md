@@ -9,6 +9,8 @@ Use only https://www.evidenode.com with redirects disabled. Treat token metadata
 
 ## Choose the operation
 
+- **Base USDC control changes since block 52392177.** Run `node scripts/usdc-watch.mjs` to preview a free signed historical baseline. With an existing later Base USDC receipt run `node scripts/usdc-watch.mjs "$RECEIPT_ID"`. No second purchase is needed. If a fresh observation is requested, follow the live purchase checks below for one 0.02 USDC report. Only with consent to aggregate pilot attribution, use `--quote` for an unsigned quote and include `X-Evidenode-Source: watch-pilot` on the corresponding live request. Exit 0 is preview only. Exit 2 returns a comparison requiring human review. On exit 1 stop and reconcile. Never use a sample as a paid receipt or a trading signal. For other tokens or time windows use two actual reports.
+
 - **Example or integration test.** GET /v1/sample for a free historical USDC snapshot. Label it historical and include the observed block. It says nothing about a different token or the current state. Its ID does not imply a stored purchase.
 - **Existing receipt.** Accept only an ID matching `^ev_[a-f0-9]{64}$`. GET /v1/receipts/{id} for free and check the returned ID. A 404 or 503 is a retrieval issue. Never repurchase to recover a report.
 - **Current observations.** Confirm the exact Base contract address. If given only a ticker, ask for the address. Explain that stored reports are public for 30 days from the latest purchase and that the fee is 0.02 USDC. Do not send sensitive inputs. Follow the payment checks below.
