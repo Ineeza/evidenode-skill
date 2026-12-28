@@ -6,8 +6,10 @@ import { verifyQuote } from "./check.mjs";
 
 const origin = "https://www.evidenode.com";
 const address = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
-const baseline =
+const legacyBaseline =
   "ev_420fe305df44e0fb34b883f3f193fd0b568ba51f34978b072610b8e5ad692f96";
+const currentBaseline =
+  "ev_6ce13e4faa64f23d88ede118e244fa05eea4211e8b842284eb6dc72a5fad2862";
 const fields = [
   "owner",
   "eip1967_implementation",
@@ -82,6 +84,8 @@ function snapshot(bundle, keys, kind, expected) {
     kind,
     kid,
     receiptId: r.receiptId,
+    issuer: r.issuer ?? null,
+    blockTimestamp: r.blockTimestamp ?? null,
     block: r.blockNumber,
     blockHash: r.blockHash,
     observedAt: r.observedAt,
@@ -104,14 +108,21 @@ export async function usdcWatch(arg) {
   const quote = arg === "--quote";
   if (arg !== undefined && !quote)
     requireValue(
-      /^ev_[a-f0-9]{64}$/.test(arg) && arg !== baseline,
+      /^ev_[a-f0-9]{64}$/.test(arg) &&
+        arg !== currentBaseline &&
+        arg !== legacyBaseline,
       "Expected a purchased USDC receipt ID",
     );
   const [sample, keys] = await Promise.all([
     get("/v1/bundles/usdc"),
     get("/.well-known/jwks.json"),
   ]);
-  const previous = snapshot(sample, keys, "sample", baseline);
+  const previous = snapshot(
+    sample,
+    keys,
+    "sample",
+    sample.report?.issuer === undefined ? legacyBaseline : currentBaseline,
+  );
   const output = {
     format: "evidenode-usdc-controls/1",
     address,
@@ -149,10 +160,7 @@ export async function usdcWatch(arg) {
         ),
       );
       const body = await res.json();
-      requireValue(
-        isDeepStrictEqual(challenge, body),
-        "Quote copies differ",
-      );
+      requireValue(isDeepStrictEqual(challenge, body), "Quote copies differ");
       preview.unsignedQuote = verifyQuote(challenge);
     }
     return preview;

@@ -16,9 +16,17 @@ function canonical(v) {
     "}"
   );
 }
-export function verifyReport(report, signature, jwks, kind) {
+export function verifyReport(
+  report,
+  signature,
+  jwks,
+  kind,
+  expectedIssuer = "https://www.evidenode.com",
+) {
+  if (report?.issuer !== undefined && report.issuer !== expectedIssuer)
+    throw Error("Unexpected issuer");
   if (
-    !["sample", "report", "protocol-change","demand-radar"].includes(kind) ||
+    !["sample", "report", "protocol-change", "demand-radar"].includes(kind) ||
     typeof signature !== "string" ||
     !/^[a-zA-Z0-9_-]+\.\.[a-zA-Z0-9_-]{86}$/.test(signature)
   )
@@ -26,7 +34,8 @@ export function verifyReport(report, signature, jwks, kind) {
   const [head, , sig] = signature.split(".");
   const hdr = JSON.parse(Buffer.from(head, "base64url").toString("utf8"));
   if (
-    (kind==="demand-radar")!==(report?.reportType==="base-demand-radar") ||
+    (kind === "demand-radar") !==
+      (report?.reportType === "base-demand-radar") ||
     (kind === "protocol-change") !==
       (report?.reportType === "defi-protocol-change-evidence") ||
     hdr.typ !== "evidenode-" + kind + "+jws" ||

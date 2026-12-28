@@ -40,6 +40,10 @@ For a zero-spend test with Node 22, run `node scripts/check.mjs` from the skill 
 4. Decode PAYMENT-RESPONSE. Record payment as confirmed only for success=true, the expected network and a 32-byte transaction hash. Separately require HTTP 200, X-Evidenode-Result live and JSON matching /schemas/token-evidence.json, chain 8453 and the requested address. Save the body and payment hash in the operator's log.
 5. On uncertain payment or missing delivery after signing, stop and reconcile with the chain and operator. Do not sign again. If X-Evidenode-Receipt is stored, verify it by free GET. If unavailable, preserve the delivered JSON and report the storage issue.
 
+## Issuer and freshness
+
+Use the trusted https://www.evidenode.com/.well-known/jwks.json with redirects disabled. Never follow key locations from reports. Require issuer https://www.evidenode.com for new production reports. Token Evidence blockTimestamp is the UTC time of the state. Preflight uses snapshots.beforeBlockTimestamp and snapshots.afterBlockTimestamp. Radar uses its window boundaries. observedAt records collection. Never infer freshness from collection time. Verify legacy signatures as received and mark absent fields unknown.
+
 ## Report back
 
 Retain the JSON and its X-Evidenode-Signature header together. Use /verify-report.mjs with the trusted /.well-known/jwks.json keys. Distinguish sample and report signatures. Legacy receipts may be unsigned. Include the mode, subject address, symbol, decimals, blockNumber, blockHash, observedAt, control, ruleset version, assessment and warning, failed or unknown findings with their RPC methods. Keep the receipt ID separate from the payment hash. Link to /evidence/{id} only for a retrieved report. The ID is a content hash, not a signed attestation. Distinguish an unavailable check from a pass.

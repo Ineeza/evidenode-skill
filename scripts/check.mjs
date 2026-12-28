@@ -50,6 +50,8 @@ export function verifyContent(report, expectedId) {
     observedAt,
     block: content.blockNumber,
     blockHash: content.blockHash ?? null,
+    blockTimestamp: content.blockTimestamp ?? null,
+    issuer: content.issuer ?? null,
     rulesetVersion: content.assessment.rulesetVersion,
     symbol: content.subject.symbol,
     decimals: content.subject.decimals,
