@@ -2,6 +2,20 @@
 
 What did a trading agent observe before a swap? Keep the Base block number, contract observations and raw RPC evidence alongside the agent's decision. A report covers ERC-20 metadata, bytecode, owner() and common proxy patterns. It cannot certify a token or simulate a trade.
 
+## Base Demand Radar pilot
+
+**Would you pay 0.10 USDC per report to check an x402 demand spike?**
+
+Before building an API for a fast-growing market, check how much of the activity would remain without its largest payer. The planned report compares a Base recipient's last 24 hours with its prior six-day daily average, checks payer concentration and shows where the evidence is incomplete.
+
+For illustration only, imagine two recipients with 100 USDC of volume each. If their largest payers account for 95 and 12 USDC, the remaining volume is 5 and 88 USDC. Which market would you investigate first?
+
+One recipient can serve multiple APIs. One wallet can represent multiple users. Activity does not prove organic demand, revenue or profit. Missing or inconsistent records stay unverified.
+
+[I'd pay 0.10 USDC for a report — register interest by email](mailto:t+evidenode@ineeza.com?subject=Base%20Demand%20Radar%200.10%20USDC&body=I%20would%20pay%200.10%20USDC%20per%20report%20if%20it%20helped%20me%20decide%20whether%20to%20____.%0AExpected%20frequency%3A%20____.)
+
+Prefer plain text? Write to `t+evidenode@ineeza.com` with subject `Base Demand Radar 0.10 USDC`, your decision and expected frequency. No commitment or charge. This product is not available for purchase yet. Do not send funds, signatures, keys, wallet IDs or private logs. The existing 0.02 USDC contract report is a separate product.
+
 ## Did Base USDC change since block 52,392,177?
 
 Start with a [free signed snapshot](https://www.evidenode.com/v1/bundles/usdc). One later Base USDC report is enough to compare the owner, proxy admin and implementation across eight calls and slots. Reuse an existing receipt for free. A new observation costs **0.02 USDC**. No subscription or automatic purchase.
