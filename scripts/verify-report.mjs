@@ -26,7 +26,14 @@ export function verifyReport(
   if (report?.issuer !== undefined && report.issuer !== expectedIssuer)
     throw Error("Unexpected issuer");
   if (
-    !["sample", "report", "protocol-change", "demand-radar"].includes(kind) ||
+    ![
+      "sample",
+      "report",
+      "protocol-change",
+      "demand-radar",
+      "api-trust",
+      "api-trust-sample",
+    ].includes(kind) ||
     typeof signature !== "string" ||
     !/^[a-zA-Z0-9_-]+\.\.[a-zA-Z0-9_-]{86}$/.test(signature)
   )
@@ -34,6 +41,8 @@ export function verifyReport(
   const [head, , sig] = signature.split(".");
   const hdr = JSON.parse(Buffer.from(head, "base64url").toString("utf8"));
   if (
+    (kind === "api-trust" || kind === "api-trust-sample") !==
+      (report?.reportType === "api-trust") ||
     (kind === "demand-radar") !==
       (report?.reportType === "base-demand-radar") ||
     (kind === "protocol-change") !==
@@ -78,7 +87,7 @@ if (
     const [kind, report, signature, jwks] = process.argv.slice(2);
     if (!jwks)
       throw Error(
-        "Usage: node verify-report.mjs sample|report|protocol-change|demand-radar report.json signature.txt trusted-jwks.json",
+        "Usage: node verify-report.mjs sample|report|protocol-change|demand-radar|api-trust|api-trust-sample report.json signature.txt trusted-jwks.json",
       );
     const read = (p) => readFileSync(p, "utf8");
     console.log(
@@ -93,7 +102,7 @@ if (
     );
   } catch {
     console.error(
-      "Verification failed. Expected: sample|report|protocol-change|demand-radar report.json signature.txt trusted-jwks.json",
+      "Verification failed. Expected: sample|report|protocol-change|demand-radar|api-trust|api-trust-sample report.json signature.txt trusted-jwks.json",
     );
     process.exitCode = 1;
   }

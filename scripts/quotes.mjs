@@ -2,6 +2,13 @@ import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 const origin = "https://www.evidenode.com";
 const offers = {
+  trust: {
+    key: "apiTrust",
+    path: "/v1/trust/report",
+    amount: "10000",
+    price: "0.01",
+    example: { serviceId: "xpay-quote" },
+  },
   preflight: {
     key: "protocolChange",
     path: "/v1/defi/protocol-change-evidence",

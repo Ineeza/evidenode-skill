@@ -15,6 +15,11 @@ Save the [current sample](https://www.evidenode.com/v1/bundles/usdc) as usdc.jso
 | Inspect one token | `/v1/token-evidence` | 0.02 |
 | Compare control and code at two blocks | `/v1/defi/protocol-change-evidence` | 0.05 |
 | Measure USDC activity and concentration at a payee | `/v1/demand-radar` | 0.10 |
+| Compare observed x402 prices, recipients and challenge history | `/v1/trust/report` | 0.01 |
+
+[Free API coverage](https://www.evidenode.com/trust) · [Signed historical example](https://www.evidenode.com/v1/trust/sample) · [TypeScript, Python and curl tutorial](https://github.com/Ineeza/evidenode-skill/blob/main/TRUST.md)
+
+Demand Radar also includes seven rolling daily buckets, weekly concentration and payment size percentiles. Index coverage is limited. Sender addresses cannot establish the number of people or agents.
 
 Run `node scripts/quotes.mjs` with Node 22 to verify both new offers without signing. See [payment checks](SKILL.md) and [input and result schemas](https://www.evidenode.com/openapi.json). Watch, Base USDC Watch, HOLD and Replay are free with existing evidence. Only new observations and reports are charged.
 
@@ -87,3 +92,5 @@ This comparison is free. Exit 2 requires review. On exit 1 stop and reconcile. E
 A current report costs **0.02 USDC on Base Mainnet** through x402. Use a compatible payment client with explicit approval. A stored report is public and retrievable for 30 days from the last purchase. Save your copy. If the wallet raises a warning, stop and investigate. If delivery is uncertain after signing, reconcile the payment before taking any further action.
 
 [Agent guide](https://www.evidenode.com/agents) · [API](https://www.evidenode.com/openapi.json) · [Response schema](https://www.evidenode.com/schemas/token-evidence.json) · [Contact](mailto:t@ineeza.com)
+
+[Launch note and observation methodology](OBSERVATIONS.md)
