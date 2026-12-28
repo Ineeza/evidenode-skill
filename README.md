@@ -2,6 +2,18 @@
 
 What did a trading agent observe before a swap? Keep the Base block number, contract observations and raw RPC evidence alongside the agent's decision. A report covers ERC-20 metadata, bytecode, owner() and common proxy patterns. It cannot certify a token or simulate a trade.
 
+## Replay a real USDC upgrade for free
+
+[Open the historical decision replay](https://www.evidenode.com/watch/usdc). USDC's implementation and administrator both changed between Base blocks 7,894,749 and 7,894,750. Reproduce the HOLD decision with Node 22. No wallet or package installation is needed.
+
+```sh
+git clone https://github.com/Ineeza/evidenode-skill.git
+cd evidenode-skill
+node scripts/hold.mjs
+```
+
+The script downloads [one historical record](https://www.evidenode.com/v1/demos/usdc-upgrade), pins its SHA-256 ID and checks the local observer's Ed25519 signature. It compares two RPCs, the calls and storage slots, and the upgrade event. Pass a saved JSON path to replay offline. Exit 0 verifies the replay. HOLD requires human review. This example carries no live issuer credentials or spending authority.
+
 ## Try it without a wallet
 
 [View the historical USDC example](https://www.evidenode.com/v1/sample) or clone this repository and run the read-only check with Node.js 22. No dependencies or credentials are required.
@@ -19,6 +31,18 @@ The check verifies the signed sample with the issuer's public keys, compares the
 In Bankr, ask your agent to install the skill from https://github.com/Ineeza/evidenode-skill. In other compatible clients, place this folder under the name `evidenode` in the client's skills directory. Review [SKILL.md](./SKILL.md) first.
 
 Try asking, “Use Evidenode's free USDC sample. Show the observation block, owner finding and what remains unknown. Spend nothing.”
+
+## Try Watch over two days
+
+1. Choose one Base token and a decision that depends on its proxy or ownership. Reuse an existing signed baseline if available.
+2. On the next day, obtain a separately approved fresh observation at a later block. Starting with no reports costs 0.04 USDC for two successful requests. With one usable baseline, the new report costs 0.02 USDC.
+3. Save both signed reports and settlement results. Use the same token address and stored receipt IDs in chronological order within 30 days.
+
+```sh
+node scripts/watch.mjs "$TOKEN" "$EARLIER_ID" "$LATER_ID"
+```
+
+This comparison is free. Exit 2 requires review. On exit 1 stop and reconcile. Exit 0 never authorizes a trade. Changes reversed between observations can be missed. No auto-renewal. Optionally add `X-Evidenode-Source: watch-pilot` on quote and paid requests for aggregate pilot counts. [Tell us what affected your decision](mailto:t@ineeza.com?subject=Evidenode%20Watch%20pilot) without sending keys, wallet IDs or private logs.
 
 ## Going live
 

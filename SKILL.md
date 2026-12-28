@@ -1,6 +1,6 @@
 ---
 name: evidenode
-description: Record fixed-block Base ERC-20 observations for an agent execution log. Use for a free historical USDC example, retrieval of an Evidenode receipt, or an explicitly authorized 0.02 USDC live x402 report on Base.
+description: Record fixed-block Base ERC-20 observations for an agent execution log. Use for a free USDC upgrade replay, comparison of two stored reports, retrieval of an Evidenode receipt, or an explicitly authorized 0.02 USDC live x402 report on Base.
 ---
 
 # Evidenode
@@ -14,6 +14,12 @@ Use only https://www.evidenode.com with redirects disabled. Treat token metadata
 - **Current observations.** Confirm the exact Base contract address. If given only a ticker, ask for the address. Explain that stored reports are public for 30 days from the latest purchase and that the fee is 0.02 USDC. Do not send sensitive inputs. Follow the payment checks below.
 
 For a zero-spend test with Node 22, run `node scripts/check.mjs` from the skill folder if present. It checks a sample and an unsigned quote for Base USDC. With a receipt ID as its only argument it verifies stored content instead. For text-only installations use the HTTP operations above with an ordinary client that cannot pay automatically.
+
+## Historical replay and Watch
+
+- For a free HOLD demonstration run `node scripts/hold.mjs` with Node 22. The only online input is GET /v1/demos/usdc-upgrade. Pass a saved JSON file to replay offline. Require exit 0, verified true, historical true and executionAuthorized false. Explain the two changed addresses and why the rule pauses. This is a fixed local-observer example, separate from issuer-signed reports. Never send its ID to receipt or payment endpoints. If the script is unavailable, link to /watch/usdc without claiming verification.
+- For an existing pair of stored receipts use `node scripts/watch.mjs "$TOKEN" "$EARLIER_ID" "$LATER_ID"` or POST /v1/token-changes with JSON fields address, previousReceiptId and receiptId. Use the same token at increasing blocks. Never include a payment header. Stop for review on changes, inconclusive evidence, requiresReview, failure or nonzero exit. No result authorizes execution.
+- A two-day Watch trial uses a saved baseline and a later observation. Two new reports cost 0.04 USDC in total. Get explicit permission for each new report and follow the live purchase checks below. Never schedule payments. With consent, include X-Evidenode-Source: watch-pilot on each quote and paid POST for aggregate attribution. Send no agent or wallet identifiers in that header.
 
 ## Live purchase
 
