@@ -44,6 +44,10 @@ For a zero-spend test with Node 22, run `node scripts/check.mjs` from the skill 
 
 Use the trusted https://www.evidenode.com/.well-known/jwks.json with redirects disabled. Never follow key locations from reports. Require issuer https://www.evidenode.com for new production reports. Token Evidence blockTimestamp is the UTC time of the state. Preflight uses snapshots.beforeBlockTimestamp and snapshots.afterBlockTimestamp. Radar uses its window boundaries. observedAt records collection. Never infer freshness from collection time. Verify legacy signatures as received and mark absent fields unknown.
 
+## Receipt references
+
+Use `node scripts/receipt-reference.mjs usdc.json` for a local example with a current bundle. Never send a file or change a decision automatically. If asked to include a reference, preserve the original signed file locally and add issuer and receiptId to the other service's unsigned receipt before it signs, with source caller_supplied and verifiedByRecipient false. Verify the archived file separately. If issuer is missing, leave the original intact and stop. See /agents#receipt-reference.
+
 ## Report back
 
 Retain the JSON and its X-Evidenode-Signature header together. Use /verify-report.mjs with the trusted /.well-known/jwks.json keys. Distinguish sample and report signatures. Legacy receipts may be unsigned. Include the mode, subject address, symbol, decimals, blockNumber, blockHash, observedAt, control, ruleset version, assessment and warning, failed or unknown findings with their RPC methods. Keep the receipt ID separate from the payment hash. Link to /evidence/{id} only for a retrieved report. The ID is a content hash, not a signed attestation. Distinguish an unavailable check from a pass.

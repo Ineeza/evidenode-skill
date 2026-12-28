@@ -4,6 +4,10 @@ What did a trading agent observe before a swap? Keep the Base block number, cont
 
 Check the signed issuer against your trusted origin and use blockTimestamp for state freshness. The USDC example is from 9 October 2026 at 19:21:41 UTC and was observed on 26 December. Older files remain verifiable without adding either field. Update the Watch helper to recognize both signed baseline IDs.
 
+## Add a caller-supplied reference to a receipt
+
+Save the [current sample](https://www.evidenode.com/v1/bundles/usdc) as usdc.json and run `node scripts/receipt-reference.mjs usdc.json` offline. See the [integration example](https://www.evidenode.com/agents#receipt-reference). The caller retains the original signed file. Before signing its own receipt, the recipient adds the reference and labels it unverified. It cannot change a decision. Verify the archived report separately when reviewing the decision.
+
 ## [Choose a report](https://www.evidenode.com/products)
 
 | Decision | Base endpoint (POST) | USDC |
