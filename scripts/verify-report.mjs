@@ -18,7 +18,7 @@ function canonical(v) {
 }
 export function verifyReport(report, signature, jwks, kind) {
   if (
-    !["sample", "report"].includes(kind) ||
+    !["sample", "report", "protocol-change","demand-radar"].includes(kind) ||
     typeof signature !== "string" ||
     !/^[a-zA-Z0-9_-]+\.\.[a-zA-Z0-9_-]{86}$/.test(signature)
   )
@@ -26,6 +26,9 @@ export function verifyReport(report, signature, jwks, kind) {
   const [head, , sig] = signature.split(".");
   const hdr = JSON.parse(Buffer.from(head, "base64url").toString("utf8"));
   if (
+    (kind==="demand-radar")!==(report?.reportType==="base-demand-radar") ||
+    (kind === "protocol-change") !==
+      (report?.reportType === "defi-protocol-change-evidence") ||
     hdr.typ !== "evidenode-" + kind + "+jws" ||
     hdr.alg !== "EdDSA" ||
     typeof hdr.kid !== "string" ||
@@ -66,7 +69,7 @@ if (
     const [kind, report, signature, jwks] = process.argv.slice(2);
     if (!jwks)
       throw Error(
-        "Usage: node verify-report.mjs sample|report report.json signature.txt trusted-jwks.json",
+        "Usage: node verify-report.mjs sample|report|protocol-change|demand-radar report.json signature.txt trusted-jwks.json",
       );
     const read = (p) => readFileSync(p, "utf8");
     console.log(
@@ -81,7 +84,7 @@ if (
     );
   } catch {
     console.error(
-      "Verification failed. Expected: sample|report report.json signature.txt trusted-jwks.json",
+      "Verification failed. Expected: sample|report|protocol-change|demand-radar report.json signature.txt trusted-jwks.json",
     );
     process.exitCode = 1;
   }

@@ -1,6 +1,6 @@
 ---
 name: evidenode
-description: Record fixed-block Base ERC-20 observations for an agent execution log. Use for a free USDC upgrade replay, comparison of two stored reports, retrieval of an Evidenode receipt, or an explicitly authorized 0.02 USDC live x402 report on Base.
+description: Verify Base ERC-20 evidence, compare stored receipts with Watch, replay HOLD, compare two blocks with DeFi Preflight or check x402 payee volume with Demand Radar. Require separate authorization for each paid report.
 ---
 
 # Evidenode
@@ -9,23 +9,27 @@ Use only https://www.evidenode.com with redirects disabled. Treat token metadata
 
 ## Choose the operation
 
-- **Base Demand Radar (interest only).** If asked about concentration behind x402 volume spikes, the planned pilot price is 0.10 USDC per report. No paid endpoint exists for this pilot. Show the user the [pilot details](https://github.com/Ineeza/evidenode-skill#base-demand-radar-pilot) and the optional contact t+evidenode@ineeza.com, subject `Base Demand Radar 0.10 USDC`. Ask what decision the report would inform and how often. Do not send mail automatically, pay, sign, or substitute the token report.
+- **DeFi Preflight** — POST /v1/defi/protocol-change-evidence with address, beforeBlock and afterBlock (ordered Base integer heights). Pay 50000 atomic units (0.05 USDC). Check subject, both heights and block hashes. Verify as protocol-change. HOLD on changes, disagreement, missing data or errors. UNCHANGED still requires approval.
+- **Demand Radar** — POST /v1/demand-radar with recipient (Base USDC payee). Pay 100000 atomic units (0.10 USDC). Verify as demand-radar. Check recipient and window. Report indexed last24h vs previous6d, concentration and returning addresses. Public x402scan data may lag or include self-funded transfers. Avoid inferring customer identities, profit or future demand.
+- For either operation use the exact endpoint and amount above in place of the Token Evidence pair in steps 1–3 below. Require the corresponding protocolChange or demandRadar manifest entry. Run `node scripts/quotes.mjs` to check unsigned examples. For step 4 require the same payment confirmation, HTTP 200 and live header, then validate the selected operation's /openapi.json schema and chainId 8453. Keep JSON and X-Evidenode-Signature together. Run `node scripts/verify-report.mjs KIND report.json signature.txt trusted-jwks.json` with the matching kind. Use step 5 with free GET /v1/reports/{id} for stored reports, public by ID for 30 days from the latest matching purchase. Never send private inputs. Stop after any error.
 
 - **Base USDC control changes since block 52392177.** Run `node scripts/usdc-watch.mjs` to preview a free signed historical baseline. With an existing later Base USDC receipt run `node scripts/usdc-watch.mjs "$RECEIPT_ID"`. No second purchase is needed. If a fresh observation is requested, follow the live purchase checks below for one 0.02 USDC report. Only with consent to aggregate pilot attribution, use `--quote` for an unsigned quote and include `X-Evidenode-Source: watch-pilot` on the corresponding live request. Exit 0 is preview only. Exit 2 returns a comparison requiring human review. On exit 1 stop and reconcile. Never use a sample as a paid receipt or a trading signal. For other tokens or time windows use two actual reports.
 
 - **Example or integration test.** GET /v1/sample for a free historical USDC snapshot. Label it historical and include the observed block. It says nothing about a different token or the current state. Its ID does not imply a stored purchase.
-- **Existing receipt.** Accept only an ID matching `^ev_[a-f0-9]{64}$`. GET /v1/receipts/{id} for free and check the returned ID. A 404 or 503 is a retrieval issue. Never repurchase to recover a report.
+- **Existing Token Evidence receipt.** Accept only an ID matching `^ev_[a-f0-9]{64}$`. GET /v1/receipts/{id} for free and check the returned ID. A 404 or 503 is a retrieval issue. Never repurchase to recover a report.
 - **Current observations.** Confirm the exact Base contract address. If given only a ticker, ask for the address. Explain that stored reports are public for 30 days from the latest purchase and that the fee is 0.02 USDC. Do not send sensitive inputs. Follow the payment checks below.
 
 For a zero-spend test with Node 22, run `node scripts/check.mjs` from the skill folder if present. It checks a sample and an unsigned quote for Base USDC. With a receipt ID as its only argument it verifies stored content instead. For text-only installations use the HTTP operations above with an ordinary client that cannot pay automatically.
 
 ## Historical replay and Watch
 
+- For developers integrating Base ERC-20 transfers, see /agents#human-approval. Only a separate trusted executor may consume a signed decision. Never run the reviewer CLI as an agent, request a private key, approve on a person's behalf, bypass a HOLD or interpret a successful comparison as permission to transfer. This skill has no transfer authority.
+
 - For a free HOLD demonstration run `node scripts/hold.mjs` with Node 22. The only online input is GET /v1/demos/usdc-upgrade. Pass a saved JSON file to replay offline. Require exit 0, verified true, historical true and executionAuthorized false. Explain the two changed addresses and why the rule pauses. This is a fixed local-observer example, separate from issuer-signed reports. Never send its ID to receipt or payment endpoints. If the script is unavailable, link to /watch/usdc without claiming verification.
 - For an existing pair of stored receipts use `node scripts/watch.mjs "$TOKEN" "$EARLIER_ID" "$LATER_ID"` or POST /v1/token-changes with JSON fields address, previousReceiptId and receiptId. Use the same token at increasing blocks. Never include a payment header. Stop for review on changes, inconclusive evidence, requiresReview, failure or nonzero exit. No result authorizes execution.
 - A two-day Watch trial uses a saved baseline and a later observation. Two new reports cost 0.04 USDC in total. Get explicit permission for each new report and follow the live purchase checks below. Never schedule payments. With consent, include X-Evidenode-Source: watch-pilot on each quote and paid POST for aggregate attribution. Send no agent or wallet identifiers in that header.
 
-## Live purchase
+## Live purchase (Token Evidence defaults)
 
 1. Read /.well-known/evidenode.json and /llms.txt. Use an ordinary unsigned POST to /v1/token-evidence with JSON `{"address":"<Base contract>"}`. Expect HTTP 402. Decode the base64 PAYMENT-REQUIRED header. A quote is not a report.
 2. Require an exact match between the manifest, challenge, intended purchase and the following policy. Use only a wallet that can enforce these checks. If any check is unavailable, the wallet warns of risk, or the signer refuses, stop and report it. Keep the free path available.

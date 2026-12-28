@@ -2,19 +2,15 @@
 
 What did a trading agent observe before a swap? Keep the Base block number, contract observations and raw RPC evidence alongside the agent's decision. A report covers ERC-20 metadata, bytecode, owner() and common proxy patterns. It cannot certify a token or simulate a trade.
 
-## Base Demand Radar pilot
+## [Choose a report](https://www.evidenode.com/products)
 
-**Would you pay 0.10 USDC per report to check an x402 demand spike?**
+| Decision | Base endpoint (POST) | USDC |
+| --- | --- | --- |
+| Inspect one token | `/v1/token-evidence` | 0.02 |
+| Compare control and code at two blocks | `/v1/defi/protocol-change-evidence` | 0.05 |
+| Measure USDC activity and concentration at a payee | `/v1/demand-radar` | 0.10 |
 
-Before building an API for a fast-growing market, check how much of the activity would remain without its largest payer. The planned report compares a Base recipient's last 24 hours with its prior six-day daily average, checks payer concentration and shows where the evidence is incomplete.
-
-For illustration only, imagine two recipients with 100 USDC of volume each. If their largest payers account for 95 and 12 USDC, the remaining volume is 5 and 88 USDC. Which market would you investigate first?
-
-One recipient can serve multiple APIs. One wallet can represent multiple users. Activity does not prove organic demand, revenue or profit. Missing or inconsistent records stay unverified.
-
-[I'd pay 0.10 USDC for a report — register interest by email](mailto:t+evidenode@ineeza.com?subject=Base%20Demand%20Radar%200.10%20USDC&body=I%20would%20pay%200.10%20USDC%20per%20report%20if%20it%20helped%20me%20decide%20whether%20to%20____.%0AExpected%20frequency%3A%20____.)
-
-Prefer plain text? Write to `t+evidenode@ineeza.com` with subject `Base Demand Radar 0.10 USDC`, your decision and expected frequency. No commitment or charge. This product is not available for purchase yet. Do not send funds, signatures, keys, wallet IDs or private logs. The existing 0.02 USDC contract report is a separate product.
+Run `node scripts/quotes.mjs` with Node 22 to verify both new offers without signing. See [payment checks](SKILL.md) and [input and result schemas](https://www.evidenode.com/openapi.json). Watch, Base USDC Watch, HOLD and Replay are free with existing evidence. Only new observations and reports are charged.
 
 ## Did Base USDC change since block 52,392,177?
 
@@ -80,7 +76,7 @@ node scripts/watch.mjs "$TOKEN" "$EARLIER_ID" "$LATER_ID"
 
 This comparison is free. Exit 2 requires review. On exit 1 stop and reconcile. Exit 0 never authorizes a trade. Changes reversed between observations can be missed. No auto-renewal. Optionally add `X-Evidenode-Source: watch-pilot` on quote and paid requests for aggregate pilot counts. [Tell us what affected your decision](mailto:t+evidenode@ineeza.com?subject=Evidenode%20Watch%20pilot) without sending keys, wallet IDs or private logs.
 
-## Going live
+## Going live with Token Evidence
 
 A current report costs **0.02 USDC on Base Mainnet** through x402. Use a compatible payment client with explicit approval. A stored report is public and retrievable for 30 days from the last purchase. Save your copy. If the wallet raises a warning, stop and investigate. If delivery is uncertain after signing, reconcile the payment before taking any further action.
 
