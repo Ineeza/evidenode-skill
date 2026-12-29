@@ -87,6 +87,20 @@ export function screenRadar(file, keys, recipient) {
     last24hExcludingLargestAtomic: String(recent),
     previous6dExcludingLargestAtomic: String(prior),
     returningAddresses: r.returningAddresses,
+    priceBands:
+      r.priceBands?.bands.map((b) => ({
+        ...b,
+        next:
+          b.catalogMatches == null
+            ? "CATALOG_UNKNOWN"
+            : b.catalogMatches > 1
+              ? "SHARED_PRICE"
+              : b.catalogMatches === 0
+                ? "NO_LISTING"
+                : b.residual >= 2
+                  ? "CHECK_USE_CASE"
+                  : "OBSERVE",
+      })) ?? null,
     scope:
       "Historical research only. Returning addresses include top senders. Profit and customer identity are unknown.",
   };
@@ -125,6 +139,26 @@ export function compareRadar(earlier, later, keys, recipient) {
     laterResidualAtomic: String(current),
     changeAtomic: String(current - old),
     laterReturningAddresses: after.returningAddresses,
+    commonBands:
+      before.priceBands && after.priceBands
+        ? after.priceBands.flatMap((b) => {
+            const old = before.priceBands.find(
+              (x) => x.amountAtomic === b.amountAtomic,
+            );
+            if (!old) return [];
+            return [
+              {
+                amountAtomic: b.amountAtomic,
+                earlierResidual: old.residual,
+                laterResidual: b.residual,
+                earlierMatches: old.catalogMatches,
+                laterMatches: b.catalogMatches,
+                investigate:
+                  old.next === "CHECK_USE_CASE" && b.next === "CHECK_USE_CASE",
+              },
+            ];
+          })
+        : null,
     scope:
       "Each week excludes its own largest sender. Returning addresses refer to the later 24h versus its prior six days and may include the largest sender. No cross-week identity, product sales, profit or causation is established.",
   };

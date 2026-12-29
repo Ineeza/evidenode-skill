@@ -131,6 +131,20 @@ The example research rule drops each period's largest sender independently. INVE
 
 Exit 1 indicates an error. Exit 2 indicates HOLD or INCONCLUSIVE. Exit 0 means the script completed. Always inspect the JSON, including holdForReview for a plan. The derived recommendations are unsigned.
 
+## Investigate a price before building
+
+A fresh signed seven-day Demand Radar report costs **0.10 USDC**. Check [the live manifest](https://www.evidenode.com/.well-known/evidenode.json) for `demandRadar.priceBands` first. The unsigned example below costs nothing and returns a 402 quote. Use only a public Base USDC recipient.
+
+```sh
+curl -q -i --max-time 20 https://www.evidenode.com/v1/demand-radar \
+  -H 'Content-Type: application/json' -H 'X-Evidenode-Source: price-bands' \
+  --data '{"recipient":"0xc7c64f7a5d6bdd0e777fd7c8b07befc0d57fc4ff","compareCatalog":true}'
+```
+
+The optional source header is an aggregate hint. Keep it and the same JSON for one separately approved purchase using the checks below. Only opt in to compareCatalog when sharing the public recipient with CDP is acceptable. A failed or partial catalog stops that analysis with 503. Reconcile any uncertain outcome before considering another purchase. Omit the option for transfer-only research.
+
+Run `node scripts/review.mjs radar report.json jwks.json "$RECIPIENT"` offline with trusted keys. See [the workflow](https://www.evidenode.com/market). The signed priceBands section lists up to ten most frequent positive amounts, excluding self-transfers. Ties sort by ascending atomic USDC. Returning counts senders seen on multiple UTC dates. Residual removes one largest sender by transfer count, conservatively on ties. catalogMatches counts current exact Base USDC resource rows at that price. Zero means no current match, more than one means shared, null means unknown. A single match and two residual senders are only a research lead. Check an actual use case before investing. Old reports lack price bands. Never backfill them. Compare commonBands from two disjoint signed weeks to test persistence. Missing amounts may fall outside the top ten. The report cannot establish product sales, external demand or profitability.
+
 ## Compare two Demand Radar windows
 
 Use [Demand Radar](https://www.evidenode.com/products#radar) to evaluate activity at a public Base USDC recipient. Offline comparison works regardless of the website version. Check the [production manifest](https://www.evidenode.com/.well-known/evidenode.json) before using any optional feature below. The interactive guide is available only when `sellerResearch.guide` equals `https://www.evidenode.com/market`. Reuse trusted originals first. If one new observation would change the decision, request an unsigned quote:
