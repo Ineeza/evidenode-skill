@@ -92,6 +92,44 @@ export function screenRadar(file, keys, recipient) {
   };
 }
 
+// Compare two independently verified windows. No acquisition or network calls.
+export function compareRadar(earlier, later, keys, recipient) {
+  const before = screenRadar(earlier, keys, recipient);
+  const after = screenRadar(later, keys, recipient);
+  const gap = Date.parse(after.windowStart) - Date.parse(before.windowEnd);
+  check(gap >= 0 && before.receiptId !== after.receiptId);
+  const weekly = (file) => {
+    const r = file.report;
+    check(
+      r.last7d &&
+        BigInt(r.last7d.volumeAtomic) ===
+          BigInt(r.previous6d.volumeAtomic) + BigInt(r.last24h.volumeAtomic),
+    );
+    return residual(r.last7d);
+  };
+  const old = weekly(earlier),
+    current = weekly(later);
+  const result =
+    old === 0n
+      ? "INCONCLUSIVE"
+      : current > old && after.returningAddresses > 0
+        ? "INVESTIGATE"
+        : "DEPRIORITIZE";
+  return {
+    result,
+    recipient,
+    earlier: before.receiptId,
+    later: after.receiptId,
+    gapMs: gap,
+    earlierResidualAtomic: String(old),
+    laterResidualAtomic: String(current),
+    changeAtomic: String(current - old),
+    laterReturningAddresses: after.returningAddresses,
+    scope:
+      "Each week excludes its own largest sender. Returning addresses refer to the later 24h versus its prior six days and may include the largest sender. No cross-week identity, product sales, profit or causation is established.",
+  };
+}
+
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
@@ -127,6 +165,8 @@ if (
         read(args[2]),
         args[3],
       );
+    else if (mode === "compare" && args.length === 4)
+      out = compareRadar(read(args[0]), read(args[1]), read(args[2]), args[3]);
     else if (mode === "radar" && args.length === 3)
       out = screenRadar(read(args[0]), read(args[1]), args[2]);
     else throw Error();

@@ -128,3 +128,22 @@ node scripts/review.mjs radar radar.json jwks.json "$RECIPIENT"
 The example research rule drops each period's largest sender independently. INVESTIGATE requires residual 24-hour volume above the prior six-day daily average and a returning address across both unfiltered periods. That address may be the largest sender. A zero residual baseline gives INCONCLUSIVE. Other windows return DEPRIORITIZE. Read windowEnd before relying on the result. Transfers may include tests and incentives. No result predicts profit or identifies a customer.
 
 Exit 1 indicates an error. Exit 2 indicates HOLD or INCONCLUSIVE. Exit 0 means the script completed. Always inspect the JSON, including holdForReview for a plan. The derived recommendations are unsigned.
+
+## Compare two Demand Radar windows
+
+Use [Demand Radar](https://www.evidenode.com/products#radar) when evaluating activity at a public Base USDC recipient. Reuse trusted originals first. If one new observation would change the decision, request an unsigned quote:
+
+```sh
+curl -q -i --max-time 20 https://www.evidenode.com/v1/demand-radar \
+  -H 'Content-Type: application/json' --data '{"recipient":"0xc7c64f7a5d6bdd0e777fd7c8b07befc0d57fc4ff"}'
+```
+
+Replace the example with the independently selected recipient. Expect 402. Check the manifest, exact URL, Base USDC, amount 100000 atomic units and the independently trusted Evidenode payee under the [Skill purchase policy](https://github.com/Ineeza/evidenode-skill/blob/main/SKILL.md). The recipient being studied is separate from the payee. Only with explicit authorization for that purchase, use your x402 client to sign and pay once. A successful new report costs 0.10 USDC. Two newly purchased reports would cost 0.20 USDC and require two separate approvals. Never purchase both at once for a time comparison. On uncertain settlement or delivery, stop and reconcile. Do not retry payment.
+
+Check settlement separately from the live response. Retain the report body and detached X-Evidenode-Signature as an envelope with format evidenode-signed/1, kind demand-radar, report and signature. Verify each subject, timeframe and signature against independently trusted production keys. Use existing files with last7d, earliest first. A later window must start at or after the earlier window ends. No secrets or wallet access are needed for this command.
+
+```sh
+node scripts/review.mjs compare earlier.json later.json jwks.json "$RECIPIENT"
+```
+
+Compare weekly USDC millionths after removing each period’s largest sender. The excluded sender may change. INVESTIGATE requires a rise from a positive residual baseline and at least one sender returning in the later report’s last day from its prior six days. This sender may be the largest. DEPRIORITIZE means the screen did not pass. INCONCLUSIVE (exit 2) means a zero baseline. Invalid evidence, overlap or swapped files stop the comparison (exit 1). The output is an unsigned calculation. The comparison does not establish a specific API purchase, cross-week sender retention, profit or a causal effect.
