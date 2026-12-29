@@ -69,6 +69,8 @@ node scripts/check.mjs
 
 The check verifies the signed sample with the issuer's public keys, compares the 402 JSON with the header and checks the expected seller, asset and amount. Ruleset 1.1 reports include the block hash and separate owner, implementation and admin observations. A proxy finding of `not_detected` covers one test only. Keep the report JSON and the X-Evidenode-Signature header together. It cannot sign or send a payment. Pass a purchased receipt ID as the only argument to verify its content instead.
 
+The unsigned check sends only a fixed source label (`skill-check`) alongside the public example request for aggregate reporting. Evidenode operators can use `node scripts/check.mjs --integration-test` to mark their checks as internal QA (`release-check`). Neither label identifies a caller or establishes demand.
+
 ## Install
 
 In Bankr, ask your agent to install the skill from https://github.com/Ineeza/evidenode-skill. In other compatible clients, place this folder under the name `evidenode` in the client's skills directory. Review [SKILL.md](./SKILL.md) first.

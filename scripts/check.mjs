@@ -97,10 +97,11 @@ async function request(url, init) {
   });
 }
 async function main(args) {
-  const [id] = args;
+  const qa = args.length === 1 && args[0] === "--integration-test";
+  const id = qa ? undefined : args[0];
   check(
-    !args.length || (args.length === 1 && /^ev_[a-f0-9]{64}$/.test(id)),
-    "Usage: node scripts/check.mjs [receiptId]",
+    qa || !args.length || (args.length === 1 && /^ev_[a-f0-9]{64}$/.test(id)),
+    "Usage: node scripts/check.mjs [receiptId | --integration-test]",
   );
   const kind = id ? "stored-receipt" : "historical-snapshot";
   const response = await request(
@@ -149,7 +150,10 @@ async function main(args) {
   );
   const challenge = await request(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Evidenode-Source": qa ? "release-check" : "skill-check",
+    },
     body: JSON.stringify({ address: asset }),
   });
   check(
