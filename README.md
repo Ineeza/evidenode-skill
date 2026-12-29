@@ -128,3 +128,27 @@ node scripts/review.mjs radar radar.json jwks.json "$RECIPIENT"
 The example research rule drops each period's largest sender independently. INVESTIGATE requires residual 24-hour volume above the prior six-day daily average and a returning address across both unfiltered periods. That address may be the largest sender. A zero residual baseline gives INCONCLUSIVE. Other windows return DEPRIORITIZE. Read windowEnd before relying on the result. Transfers may include tests and incentives. No result predicts profit or identifies a customer.
 
 Exit 1 indicates an error. Exit 2 indicates HOLD or INCONCLUSIVE. Exit 0 means the script completed. Always inspect the JSON, including holdForReview for a plan. The derived recommendations are unsigned.
+
+## Seller release check
+
+Use [Bazaar listing check](https://www.evidenode.com/bazaar) after releasing a Base USDC endpoint or changing its terms. Free, unsigned, no payment headers. Start with the public example, then replace the payTo and routes with your own **public** release manifest.
+
+```sh
+curl -qfsS --max-time 15 https://www.evidenode.com/openapi.json |
+  jq -ec '.paths["/v1/bazaar/check"].post.requestBody.content["application/json"].example' > release.json
+curl -qfsS --max-time 20 https://www.evidenode.com/v1/bazaar/check \
+  -H 'Content-Type: application/json' --data-binary @release.json > observation.json
+jq -e '.coverage == "complete" and all(.routes[]; .state != "unknown" and .next != "review_listing")' observation.json &&
+  jq -ce --slurpfile obs observation.json '
+    .routes |= (to_entries | map(. as $row | $obs[0].routes[$row.key] as $seen |
+      if ($seen.url == $row.value.url and $seen.method == $row.value.method and $seen.snapshot != null)
+      then $row.value + {previous:$seen.snapshot} else error("unusable observation") end))
+  ' release.json > next.json
+```
+
+Review observation.json before adopting next.json as the next release.json. Keep your old file if a step fails. Compare the next observation with the same payTo, URL and method. Rebuild the input without previous when any of those identifiers changes. Adjust amountAtomic to your expected price.
+
+- POST 1–4 distinct canonical HTTPS routes (static public paths, no query or credentials), GET or POST, one exact Base USDC offer each. Use a positive integer string in millionths of USDC. Compact body limit 4096 bytes. Do not send customer records, signatures or secrets. Only the public payTo goes to the CDP merchant API. Submitted URLs are never fetched.
+- Inspect state, price, changes and next per route. not_observed means absent from that merchant response only. Check the declaration and allow for indexing delay. Compare amounts to the manifest, not to live challenges. A null changes value is inconclusive. An empty array means no detected difference in compared fields. A null requiredBody means unknown or inapplicable. Only simple POST required lists of up to eight short field names are supported.
+- If the page is incomplete (including more than 100 entries), unavailable, ambiguous or unsupported, retain prior data for affected routes. HTTP 200 can contain unknown. Fix 400 input locally. Defer on 429/503. Snapshots are caller-held and editable. Never use this as evidence of ranking, payment, delivery or transaction safety.
+- [CDP indexing rules](https://docs.cdp.coinbase.com/x402/seller/get-discovered) as of 2026-12-29: validation alone does not publish an endpoint. Check your existing settlement records and Bazaar extension status. Allow up to 15 minutes after settlement. CDP removes routes after 30 days without settlement and can group identifier paths. Do not buy again to diagnose a missing listing.
