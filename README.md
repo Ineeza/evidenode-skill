@@ -129,11 +129,36 @@ The example research rule drops each period's largest sender independently. INVE
 
 Exit 1 indicates an error. Exit 2 indicates HOLD or INCONCLUSIVE. Exit 0 means the script completed. Always inspect the JSON, including holdForReview for a plan. The derived recommendations are unsigned.
 
-## Seller release check
+## Compare two Demand Radar windows
 
-Use [Bazaar listing check](https://www.evidenode.com/bazaar) after releasing a Base USDC endpoint or changing its terms. Free, unsigned, no payment headers. Start with the public example, then replace the payTo and routes with your own **public** release manifest.
+Use [Demand Radar](https://www.evidenode.com/products#radar) to evaluate activity at a public Base USDC recipient. Offline comparison works regardless of the website version. Check the [production manifest](https://www.evidenode.com/.well-known/evidenode.json) before using any optional feature below. The interactive guide is available only when `sellerResearch.guide` equals `https://www.evidenode.com/market`. Reuse trusted originals first. If one new observation would change the decision, request an unsigned quote:
 
 ```sh
+curl -q -i --max-time 20 https://www.evidenode.com/v1/demand-radar \
+  -H 'Content-Type: application/json' --data '{"recipient":"0xc7c64f7a5d6bdd0e777fd7c8b07befc0d57fc4ff"}'
+```
+
+Replace the example with the independently selected recipient. Expect 402. Check the manifest, exact URL, Base USDC, amount 100000 atomic units and the independently trusted Evidenode payee under the [Skill purchase policy](https://github.com/Ineeza/evidenode-skill/blob/main/SKILL.md). The recipient being studied is separate from the payee. Only with explicit authorization for that purchase, use your x402 client to sign and pay once. With consent and only when that guide is available, include X-Evidenode-Source set to market for aggregate attribution. A successful new report costs 0.10 USDC. Two newly purchased reports would cost 0.20 USDC and require two separate approvals. Never purchase both at once for a time comparison. On uncertain settlement or delivery, stop and reconcile. Do not retry payment.
+
+Check settlement separately from the live response. Retain the report body and detached X-Evidenode-Signature as an envelope with format evidenode-signed/1, kind demand-radar, report and signature. Verify each subject, timeframe and signature against independently trusted production keys. Use existing files with last7d, earliest first. A later window must start at or after the earlier window ends. No secrets or wallet access are needed for this command.
+
+```sh
+node scripts/review.mjs compare earlier.json later.json jwks.json "$RECIPIENT"
+```
+
+Compare weekly USDC millionths after removing each period’s largest sender. The excluded sender may change. INVESTIGATE requires a rise from a positive residual baseline and at least one sender returning in the later report’s last day from its prior six days. This sender may be the largest. DEPRIORITIZE means the screen did not pass. INCONCLUSIVE (exit 2) means a zero baseline. Invalid evidence, overlap or swapped files stop the comparison (exit 1). The output is an unsigned calculation. The comparison does not establish a specific API purchase, cross-week sender retention, profit or a causal effect.
+
+Skip feedback unless the manifest declares `sellerResearch.skipFeedback` as `https://www.evidenode.com/v1/feedback` and the live OpenAPI lists that POST. With consent, a skipped purchase can then be reported once to POST /v1/feedback as application/json, for example `{"product":"radar","decision":"skipped","reason":"already_have_evidence"}`. Use the OpenAPI enums. No payment headers or free text. HTTP 204 confirms aggregation. Never retry a missing response.
+
+## Seller release check
+
+Optional. Skip this section if the manifest omits `bazaarCheck` or the check below fails. When available, use the listing check at `/bazaar` after releasing a Base USDC endpoint or changing its terms. Free, unsigned, no payment headers. Run the example in a fresh directory. Start with the public example, then replace the payTo and routes with your own **public** release manifest.
+
+```sh
+(
+set -eu
+curl -qfsS --max-time 15 https://www.evidenode.com/.well-known/evidenode.json |
+  jq -e '.bazaarCheck.url == "https://www.evidenode.com/v1/bazaar/check" and .bazaarCheck.paid == false' >/dev/null
 curl -qfsS --max-time 15 https://www.evidenode.com/openapi.json |
   jq -ec '.paths["/v1/bazaar/check"].post.requestBody.content["application/json"].example' > release.json
 curl -qfsS --max-time 20 https://www.evidenode.com/v1/bazaar/check \
@@ -144,6 +169,7 @@ jq -e '.coverage == "complete" and all(.routes[]; .state != "unknown" and .next 
       if ($seen.url == $row.value.url and $seen.method == $row.value.method and $seen.snapshot != null)
       then $row.value + {previous:$seen.snapshot} else error("unusable observation") end))
   ' release.json > next.json
+)
 ```
 
 Review observation.json before adopting next.json as the next release.json. Keep your old file if a step fails. Compare the next observation with the same payTo, URL and method. Rebuild the input without previous when any of those identifiers changes. Adjust amountAtomic to your expected price.
@@ -152,24 +178,3 @@ Review observation.json before adopting next.json as the next release.json. Keep
 - Inspect state, price, changes and next per route. not_observed means absent from that merchant response only. Check the declaration and allow for indexing delay. Compare amounts to the manifest, not to live challenges. A null changes value is inconclusive. An empty array means no detected difference in compared fields. A null requiredBody means unknown or inapplicable. Only simple POST required lists of up to eight short field names are supported.
 - If the page is incomplete (including more than 100 entries), unavailable, ambiguous or unsupported, retain prior data for affected routes. HTTP 200 can contain unknown. Fix 400 input locally. Defer on 429/503. Snapshots are caller-held and editable. Never use this as evidence of ranking, payment, delivery or transaction safety.
 - [CDP indexing rules](https://docs.cdp.coinbase.com/x402/seller/get-discovered) as of 2026-12-29: validation alone does not publish an endpoint. Check your existing settlement records and Bazaar extension status. Allow up to 15 minutes after settlement. CDP removes routes after 30 days without settlement and can group identifier paths. Do not buy again to diagnose a missing listing.
-
-## Compare two Demand Radar windows
-
-Use [Market](https://www.evidenode.com/market) when evaluating activity at a public Base USDC recipient. Reuse trusted originals first. If one new observation would change the decision, request an unsigned quote:
-
-```sh
-curl -q -i --max-time 20 https://www.evidenode.com/v1/demand-radar \
-  -H 'Content-Type: application/json' --data '{"recipient":"0xc7c64f7a5d6bdd0e777fd7c8b07befc0d57fc4ff"}'
-```
-
-Replace the example with the independently selected recipient. Expect 402. Check the manifest, exact URL, Base USDC, amount 100000 atomic units and the independently trusted Evidenode payee under the [Skill purchase policy](https://github.com/Ineeza/evidenode-skill/blob/main/SKILL.md). The recipient being studied is separate from the payee. Only with explicit authorization for that purchase, use your x402 client to sign and pay once. With consent, include X-Evidenode-Source set to market for aggregate attribution. A successful new report costs 0.10 USDC. Two newly purchased reports would cost 0.20 USDC and require two separate approvals. Never purchase both at once for a time comparison. On uncertain settlement or delivery, stop and reconcile. Do not retry payment.
-
-Check settlement separately from the live response. Retain the report body and detached X-Evidenode-Signature as an envelope with format evidenode-signed/1, kind demand-radar, report and signature. Verify each subject, timeframe and signature against independently trusted production keys. Use existing files with last7d, earliest first. A later window must start at or after the earlier window ends. No secrets or wallet access are needed for this command.
-
-```sh
-node scripts/review.mjs compare earlier.json later.json jwks.json "$RECIPIENT"
-```
-
-Compare weekly USDC millionths after removing each period’s largest sender. The excluded sender may change. INVESTIGATE requires a rise from a positive residual baseline and at least one sender returning in the later report’s last day from its prior six days. This sender may be the largest. DEPRIORITIZE means the screen did not pass. INCONCLUSIVE (exit 2) means a zero baseline. Invalid evidence, overlap or swapped files stop the comparison (exit 1). The output is an unsigned calculation. The comparison does not establish a specific API purchase, cross-week sender retention, profit or a causal effect.
-
-With consent only, a skipped purchase can be reported once to POST /v1/feedback as application/json, for example `{"product":"radar","decision":"skipped","reason":"already_have_evidence"}`. Use the OpenAPI enums. No payment headers or free text. HTTP 204 confirms aggregation. Never retry a missing response.

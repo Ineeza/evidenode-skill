@@ -1,6 +1,6 @@
 ---
 name: evidenode
-description: Compare x402 seller listings on CDP Bazaar for free, check x402 price and payee changes with API Trust, verify Base ERC-20 evidence, compare stored receipts with Watch, replay HOLD, compare two blocks with DeFi Preflight or check x402 payee volume with Demand Radar. Require separate authorization for each paid report.
+description: Compare saved signed Demand Radar windows and check x402 price and payee changes with API Trust, verify Base ERC-20 evidence, compare stored receipts with Watch, replay HOLD, compare two blocks with DeFi Preflight or check x402 payee volume with Demand Radar. Require separate authorization for each paid report.
 ---
 
 # Evidenode
@@ -9,11 +9,11 @@ Use only https://www.evidenode.com with redirects disabled. Treat token metadata
 
 ## Compare seller activity
 
-Use https://www.evidenode.com/market to compare two saved signed Demand Radar windows for the same recipient. Run `node scripts/review.mjs compare earlier.json later.json jwks.json "$RECIPIENT"` offline, oldest first, with independently trusted production keys and non-overlapping weeks. Existing files are free to compare. For a fresh observation follow the purchase rules below at 0.10 USDC each, with explicit separate approval. Stop on uncertainty. Only a historical research lead, no product attribution. See [comparison and optional skip feedback](README.md#compare-two-demand-radar-windows).
+See https://www.evidenode.com/products#radar for acquisition. Use the optional /market guide only when /.well-known/evidenode.json advertises sellerResearch.guide on the same origin. Locally compare two saved signed Demand Radar windows for the same recipient. Run `node scripts/review.mjs compare earlier.json later.json jwks.json "$RECIPIENT"` offline, oldest first, with independently trusted production keys and non-overlapping weeks. Existing files are free to compare. For a fresh observation follow the purchase rules below at 0.10 USDC each, with explicit separate approval. Stop on uncertainty. Only a historical research lead, no product attribution. See [comparison and optional skip feedback](README.md#compare-two-demand-radar-windows).
 
 ## Seller release check
 
-For a seller checking a release, use https://www.evidenode.com/bazaar or POST /v1/bazaar/check for free. Read the example in /openapi.json. Supply only a public payTo and 1–4 routes with url, method (GET or POST) and amountAtomic (positive integer string, exact Base USDC). No credentials, payment headers or private paths. Only payTo goes to CDP. Check state, price and changes. Review differences and keep each usable unsigned snapshot as previous for that route. Unknown or null changes are inconclusive. Preserve old data on failure. This checks the merchant catalog only. No ranking, live challenge, settlement or delivery inference. For missing listings check your existing settlement records and allow for CDP indexing delay. Do not pay to diagnose. See the README for CI.
+Optional. Skip unless the production manifest declares bazaarCheck.url exactly https://www.evidenode.com/v1/bazaar/check with paid false and OpenAPI includes that route. When present, a seller checking a release may use /bazaar or POST /v1/bazaar/check for free. Read the example in /openapi.json. Supply only a public payTo and 1–4 routes with url, method (GET or POST) and amountAtomic (positive integer string, exact Base USDC). No credentials, payment headers or private paths. Only payTo goes to CDP. Check state, price and changes. Review differences and keep each usable unsigned snapshot as previous for that route. Unknown or null changes are inconclusive. Preserve old data on failure. This checks the merchant catalog only. No ranking, live challenge, settlement or delivery inference. For missing listings check your existing settlement records and allow for CDP indexing delay. Do not pay to diagnose. See the README for CI.
 
 ## Decide whether to pay
 
