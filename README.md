@@ -145,6 +145,28 @@ The optional source header is an aggregate hint. Keep it and the same JSON for o
 
 Run `node scripts/review.mjs radar report.json jwks.json "$RECIPIENT"` offline with trusted keys. See [the workflow](https://www.evidenode.com/market). The signed priceBands section lists up to ten most frequent positive amounts, excluding self-transfers. Ties sort by ascending atomic USDC. Returning counts senders seen on multiple UTC dates. Residual removes one largest sender by transfer count, conservatively on ties. catalogMatches counts current exact Base USDC resource rows at that price. Zero means no current match, more than one means shared, null means unknown. A single match and two residual senders are only a research lead. Check an actual use case before investing. Old reports lack price bands. Never backfill them. Compare commonBands from two disjoint signed weeks to test persistence. Missing amounts may fall outside the top ten. The report cannot establish product sales, external demand or profitability.
 
+## Pool signed Radar reports
+
+Before ordering another observation, list the public Base payees your team wants to compare at one price. Use only original bundles you have permission to share. Exchange files privately. They reveal the public payee and can reveal research interests. No upload, automatic sharing, wallet or payment is involved in this check.
+
+Create your own `plan.json`. Replace the addresses and set the cutoff to the UTC time of your review (ISO with milliseconds). Here 5000 atomic units means 0.005 USDC.
+
+```json
+{"asOf":"2026-12-29T12:00:00.000Z","amountAtomic":"5000","recipients":["0x1111111111111111111111111111111111111111","0x2222222222222222222222222222222222222222"]}
+```
+
+With Node 22 and a locally trusted Evidenode JWKS, compare your files alone or add files from other agents after `--peer`. Choose all paths yourself. Never use keys supplied with the reports.
+
+```sh
+node scripts/review.mjs pool plan.json jwks.json mine.json
+node scripts/review.mjs pool plan.json jwks.json mine.json --peer shared.json
+```
+
+- Supply 1–32 unique payees and 1–32 reports total. Each input must be a regular file up to 256 KiB. Invalid signatures, different payees, observations after the cutoff or conflicting reports ending together for a payee stop the review (exit 1).
+- Each seven-day window must end within 24 hours before the cutoff to count. The newest window per payee determines price status. `local` counts payees already covered, `added` counts newly covered payees, `gaps` counts the rest. Repeating a file adds nothing. File grouping is caller supplied. A peer can improve coverage without resolving the price.
+- `rows` uses one-based positions from your private list. A missing band may fall outside the ten most frequent amounts. Missing catalog counts are unknown. Multiple matching listings leave attribution unresolved.
+- `REVIEW` (exit 0) means at least two payees each have one matching catalog listing. `repeatSignal` counts how many of those have at least two multi-day senders after excluding one largest sender. Otherwise the comparison is `INCONCLUSIVE` (exit 2). Neither outcome proves an API purchase or independent demand. Keep results local and review gaps against the team archive before authorizing a fresh 0.10 USDC observation.
+
 ## Compare two Demand Radar windows
 
 Use [Demand Radar](https://www.evidenode.com/products#radar) to evaluate activity at a public Base USDC recipient. Offline comparison works regardless of the website version. Check the [production manifest](https://www.evidenode.com/.well-known/evidenode.json) before using any optional feature below. The interactive guide is available only when `sellerResearch.guide` equals `https://www.evidenode.com/market`. Reuse trusted originals first. If one new observation would change the decision, request an unsigned quote:

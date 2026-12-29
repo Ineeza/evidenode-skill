@@ -1,5 +1,5 @@
 // Node 22. Offline only. Use a locally trusted JWKS and an independently chosen subject.
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { verifyReport } from "./verify-report.mjs";
 import { matchesReference, planObservation } from "./evidence-plan.mjs";
@@ -164,6 +164,92 @@ export function compareRadar(earlier, later, keys, recipient) {
   };
 }
 
+// Pin the private roster and research cutoff locally. A peer can supply
+// observations, never recipients, paths, lookup URLs or trusted keys.
+export function poolRadar(plan, keys, own, peer = []) {
+  const { recipients, asOf, amountAtomic } = plan;
+  const cutoff = Date.parse(asOf);
+  check(
+    typeof asOf === "string" &&
+      new Date(cutoff).toISOString() === asOf &&
+      cutoff <= Date.now() &&
+      typeof amountAtomic === "string" &&
+      /^[1-9]\d{0,77}$/.test(amountAtomic) &&
+      Array.isArray(recipients) &&
+      recipients.length >= 1 &&
+      recipients.length <= 32 &&
+      Array.isArray(own) &&
+      Array.isArray(peer) &&
+      own.length + peer.length >= 1 &&
+      own.length + peer.length <= 32,
+  );
+  const roster = recipients.map((r) => {
+    check(typeof r === "string" && /^0x[0-9a-f]{40}$/i.test(r));
+    return r.toLowerCase();
+  });
+  check(new Set(roster).size === roster.length);
+  const seen = new Set(),
+    latest = new Map(),
+    local = new Set();
+  const windows = new Map();
+  for (const [i, file] of [...own, ...peer].entries()) {
+    const index = roster.indexOf(file.report.recipient.toLowerCase());
+    check(index >= 0);
+    // Verify every copy, even a claimed duplicate or a superseded window.
+    const r = screenRadar(file, keys, roster[index]);
+    const end = Date.parse(r.windowEnd),
+      observed = Date.parse(file.report.observedAt);
+    check(end <= observed && observed <= cutoff);
+    const slot = index + "/" + end;
+    check(!windows.has(slot) || windows.get(slot) === r.receiptId);
+    windows.set(slot, r.receiptId);
+    seen.add(r.receiptId);
+    if (!latest.has(index) || latest.get(index).end < end)
+      latest.set(index, { end, bands: r.priceBands });
+    if (i < own.length && cutoff - end <= 86400000) local.add(index);
+  }
+  const rows = roster.map((_, i) => {
+    const report = latest.get(i);
+    const fresh = report && cutoff - report.end <= 86400000;
+    const band =
+      fresh && report.bands?.find((b) => b.amountAtomic === amountAtomic);
+    const status = !report
+      ? "MISSING"
+      : !fresh
+        ? "STALE"
+        : !report.bands
+          ? "NO_BANDS"
+          : !band
+            ? "PRICE_UNOBSERVED"
+            : band.next;
+    return {
+      position: i + 1,
+      coverage: local.has(i) ? "LOCAL" : fresh ? "ADDED" : "GAP",
+      status,
+    };
+  });
+  const added = rows.filter((r) => r.coverage === "ADDED").length;
+  const comparable = rows.filter((r) =>
+    ["CHECK_USE_CASE", "OBSERVE"].includes(r.status),
+  );
+  return {
+    result: comparable.length >= 2 ? "REVIEW" : "INCONCLUSIVE",
+    asOf,
+    amountAtomic,
+    requested: roster.length,
+    local: local.size,
+    added,
+    gaps: roster.length - local.size - added,
+    duplicateFiles: own.length + peer.length - seen.size,
+    singleListing: comparable.length,
+    repeatSignal: comparable.filter((r) => r.status === "CHECK_USE_CASE")
+      .length,
+    rows,
+    scope:
+      "Local watchlist positions only. Windows can differ by up to 24h. Peer labels are supplied by the operator. Payees can share an owner. No API sale, independent customer, or demand is established.",
+  };
+}
+
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
@@ -171,6 +257,10 @@ if (
   try {
     const [mode, ...args] = process.argv.slice(2);
     const read = (name) => {
+      if (mode === "pool") {
+        const stat = statSync(name);
+        check(stat.isFile() && stat.size <= 262144);
+      }
       const text = readFileSync(name, "utf8");
       check(text.length <= 4194304);
       // Count member separators outside strings. JSON.parse drops duplicate keys.
@@ -190,7 +280,17 @@ if (
       return parsed;
     };
     let out;
-    if (mode === "plan" && args.length === 2)
+    if (mode === "pool") {
+      const [watchlist, jwks, ...files] = args;
+      const split = files.indexOf("--peer");
+      check(files.length <= 33 && (split < 0 || split < files.length - 1));
+      out = poolRadar(
+        read(watchlist),
+        read(jwks),
+        (split < 0 ? files : files.slice(0, split)).map(read),
+        split < 0 ? [] : files.slice(split + 1).map(read),
+      );
+    } else if (mode === "plan" && args.length === 2)
       out = planObservation(args[0], args[1]);
     else if (mode === "reference" && args.length === 4)
       out = reviewReference(
