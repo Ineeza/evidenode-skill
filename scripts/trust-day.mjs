@@ -29,10 +29,28 @@ export function replay(day, keys, id, date, detail) {
   let matchedPoints = null;
   if (detail) {
     const { report: r } = detail;
-    verifyReport(r, detail.signature, keys, "api-trust");
+    const past = r.reportType === "trust-historical";
+    verifyReport(
+      r,
+      detail.signature,
+      keys,
+      past ? "trust-historical" : "api-trust",
+    );
+    if (
+      past &&
+      (r.archiveDate !== date ||
+        r.ageMs < 0 ||
+        r.ageMs > 21600000 ||
+        Date.parse(r.at) - Date.parse(r.point.at) !== r.ageMs ||
+        createHash("sha256").update(canonical(r.point)).digest("hex") !==
+          r.pointSha256)
+    )
+      throw Error("Wrong historical observation");
     if (r.serviceId !== id || r.endpoint !== d.endpoint)
       throw Error("Wrong detail");
-    const rows = r.observations.filter((p) => p.at.startsWith(date + "T"));
+    const rows = past
+      ? [r.point, ...(r.preceding ? [r.preceding] : [])]
+      : r.observations.filter((p) => p.at.startsWith(date + "T"));
     if (!rows.length) throw Error("No overlapping date");
     for (const p of rows) {
       const fingerprint = createHash("sha256")

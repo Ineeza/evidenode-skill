@@ -2,6 +2,16 @@ import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 const origin = "https://www.evidenode.com";
 const offers = {
+  historical: {
+    key: "historical",
+    path: "/v1/trust/historical",
+    amount: "50000",
+    price: "0.05",
+    example: {
+      serviceId:"xpay-quote", at:"2026-12-29T23:00:00Z",
+      pointSha256:"3150f7489f591f8d81631ed0613933a00dcd7d6e1a941f5995a82a273e6f7049"
+    },
+  },
   trust: {
     key: "apiTrust",
     path: "/v1/trust/report",
@@ -70,7 +80,7 @@ async function main() {
   for (const [product, p] of Object.entries(offers)) {
     const res = await request(p.path, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Evidenode-Source": "skill" },
       body: JSON.stringify(p.example),
     });
     if (res.status !== 402) throw Error("Expected an unsigned quote");

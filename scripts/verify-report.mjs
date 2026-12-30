@@ -34,6 +34,7 @@ export function verifyReport(
       "api-trust",
       "api-trust-sample",
       "trust-day",
+      "trust-historical",
       "signal-sample",
       "signal-change",
       "signal-history",
@@ -45,6 +46,7 @@ export function verifyReport(
   const [head, , sig] = signature.split(".");
   const hdr = JSON.parse(Buffer.from(head, "base64url").toString("utf8"));
   if (
+    (kind === "trust-historical") !== (report?.reportType === "trust-historical") ||
     (kind === "trust-day") !== (report?.reportType === "trust-day") ||
     (kind === "signal-history") !== (report?.reportType === "ai-price-history") ||
     (kind === "signal-sample" || kind === "signal-change") !== (report?.reportType === "ai-price-change") ||
@@ -94,7 +96,7 @@ if (
     const [kind, report, signature, jwks] = process.argv.slice(2);
     if (!jwks)
       throw Error(
-        "Usage: node verify-report.mjs sample|report|protocol-change|demand-radar|api-trust|api-trust-sample|trust-day|signal-sample|signal-change|signal-history report.json signature.txt trusted-jwks.json",
+        "Usage: node verify-report.mjs sample|report|protocol-change|demand-radar|api-trust|api-trust-sample|trust-day|trust-historical|signal-sample|signal-change|signal-history report.json signature.txt trusted-jwks.json",
       );
     const read = (p) => readFileSync(p, "utf8");
     console.log(
@@ -109,7 +111,7 @@ if (
     );
   } catch {
     console.error(
-      "Verification failed. Expected: sample|report|protocol-change|demand-radar|api-trust|api-trust-sample|trust-day|signal-sample|signal-change|signal-history report.json signature.txt trusted-jwks.json",
+      "Verification failed. Expected: sample|report|protocol-change|demand-radar|api-trust|api-trust-sample|trust-day|trust-historical|signal-sample|signal-change|signal-history report.json signature.txt trusted-jwks.json",
     );
     process.exitCode = 1;
   }

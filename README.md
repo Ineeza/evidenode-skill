@@ -16,12 +16,13 @@ Save the [current sample](https://www.evidenode.com/v1/bundles/usdc) as usdc.jso
 | Compare control and code at two blocks | `/v1/defi/protocol-change-evidence` | 0.05 |
 | Measure USDC activity and concentration at a payee | `/v1/demand-radar` | 0.10 |
 | Compare observed x402 prices, recipients and challenge history | `/v1/trust/report` | 0.01 |
+| Replay a prior x402 quote or HTTP error at a UTC cutoff | `/v1/trust/historical` | 0.05 |
 
 [Free API coverage](https://www.evidenode.com/trust) · [Signed historical example](https://www.evidenode.com/v1/trust/sample) · [TypeScript, Python and curl tutorial](https://github.com/Ineeza/evidenode-skill/blob/main/TRUST.md)
 
 Demand Radar also includes seven rolling daily buckets, weekly concentration and payment size percentiles. Index coverage is limited. Sender addresses cannot establish the number of people or agents.
 
-Run `node scripts/quotes.mjs` with Node 22 to verify both new offers without signing. See [payment checks](SKILL.md) and [input and result schemas](https://www.evidenode.com/openapi.json). Watch, Base USDC Watch, HOLD and Replay are free with existing evidence. Only new observations and reports are charged.
+Run `node scripts/quotes.mjs` with Node 22 to check the Historical, Trust, Preflight and Radar quotes without signing. See [payment checks](SKILL.md) and [input and result schemas](https://www.evidenode.com/openapi.json). Watch, Base USDC Watch, HOLD and Replay are free with existing evidence. Only new observations and reports are charged.
 
 ## Did Base USDC change since block 52,392,177?
 
@@ -237,10 +238,33 @@ Start with the free [model catalog](https://www.evidenode.com/v1/signal/catalog)
 
 ## Replay one x402 day
 
-Use [the daily archive](https://www.evidenode.com/trust#archive) to reconstruct a pre-payment decision after an endpoint changes. Get serviceId from GET /v1/trust/preview. Query GET /v1/trust/archive?serviceId=xpay-quote&date=YYYY-MM-DD on https://www.evidenode.com with a UTC date in the last 90 calendar dates. Free and unsigned request. Never send credentials. No caller-supplied target URL. A 404 from the archive means there is no available record. Missing or incomplete data stays unknown.
+Use [the daily archive](https://www.evidenode.com/trust#archive) to reconstruct a pre-payment decision after an endpoint changes. Get serviceId from GET /v1/trust/preview. Query GET /v1/trust/archive?serviceId=xpay-quote&date=YYYY-MM-DD on https://www.evidenode.com with a UTC date in the last 365 calendar dates. Free and unsigned request. Never send credentials. No caller-supplied target URL. A 404 from the archive means there is no available record. Missing or incomplete data stays unknown.
 
 Save the exact report object and X-Evidenode-Signature together. The page downloads {"report":...,"signature":"..."} for offline use. Pin the issuer and its /.well-known/jwks.json independently. With a reviewed copy of [the public Skill](https://github.com/Ineeza/evidenode-skill) run `node scripts/trust-day.mjs day.json trusted-jwks.json xpay-quote YYYY-MM-DD`. Optional last argument detail.json is an already purchased api-trust report and signature in the same envelope. A mismatch or incomplete overlap calls for review. Verification does not authorize payment.
 
 The trust-day signature covers sampled status, events, last matched terms and SHA-256 commitments to the canonical full observations. through is the last probe time and observedAt the attestation time. daily_update is signed at an archive update. legacy_export is signed later from retained data. The current day can grow. Save an export for future use. A prior check may supply beforeLoss across UTC midnight. A missing quote, a 404 and a later matching 402 cannot prove downtime, permanent removal or successful purchase.
 
 For a new decision use a fresh preview. The existing POST /v1/trust/report (0.01 USDC, explicit spend approval required) provides up to seven days of detailed checks when eligible. directory is a dated baseline. Optional directoryRead compares a CDP merchant page sampled near the probe against one supported exact Base USDC offer. Check price and recipient separately. Numeric limits apply to the observer and maxTimeoutSeconds is a payment window. Unobserved terms, settlement and delivery are unknown.
+
+## Replay a decision at a UTC instant
+
+Start at [Historical API Evidence](https://www.evidenode.com/trust#historical). The public monitor covers ten reviewed GET endpoints at launch. Check `GET /v1/trust/preview` for service IDs, recent `cases` and links to signed daily summaries. A missing challenge or a later return is a sampled observation. Confirm the status and the gap between checks. No target execution, paid delivery or outage is established.
+
+1. Free [coverage lookup](https://www.evidenode.com/v1/trust/lookup?serviceId=xpay-quote&at=2026-12-29T23:00:00Z). Use `GET /v1/trust/lookup?serviceId=...&at=...` with UTC seconds and Z, optional 1–3 fractional digits. Choose a past instant within the last 365 UTC dates. Coverage starts at collection. This example eventually expires.
+2. Check `sampledAt`, `ageMs`, HTTP status, `matched` and `archiveDate`. The closest earlier or simultaneous probe must have completed by the requested instant and be at most six hours old. Errors may be the evidence. No interpolation or substitution of an older success. Stop for missing coverage (422), disabled sales, incomplete or unverifiable data. Use the free day if sufficient, or the existing 0.01 USDC seven-day report for recent comparisons.
+3. For historical detail only, POST the exact returned `input` (serviceId, at, pointSha256) as JSON to `https://www.evidenode.com/v1/trust/historical`. Request an unsigned 402 first. Pay once only with separate spending permission and validated exact Base USDC terms for Evidenode, **0.05 USDC** (50000 atomic). A quote alone does not ensure coverage. A changed digest stops settlement (409). Never retry an uncertain payment.
+4. Save JSON plus X-Evidenode-Signature. Verify `trust-historical` with the pinned issuer and keys. Match all three input fields, endpoint, time, age and hash. The point contains observed quote terms or a recorded HTTP error, available limits, directory comparison and optional preceding same-day context. Compare with the signed day for `archiveDate` using `node scripts/trust-day.mjs day.json trusted-jwks.json SERVICE_ID YYYY-MM-DD detail.json`. Both files use the report/signature envelope above. A signature today cannot prove the exact time of collection.
+
+## Share a signed observation voluntarily
+
+Read `GET /v1/trust/witnesses?serviceId=xpay-quote&date=YYYY-MM-DD` for recent public claims. Each has zero weight in official reports. A valid signature alone cannot establish identity, independence, truth or permission to spend.
+
+Only with explicit publication permission, use a dedicated Ed25519 key outside the repository. Never reuse a wallet, identity or report signing key. Use actual UTC probe time (milliseconds, Z), HTTP status and one observed exact Base USDC atomic amount for a 402, otherwise `unknown`. The helper is offline.
+
+```sh
+node scripts/witness.mjs init "$HOME/.evidenode-witness.pem"
+node scripts/witness.mjs sign "$HOME/.evidenode-witness.pem" "$SERVICE_ID" "$AT" "$STATUS" "$ATOMIC_OR_UNKNOWN" --public-seven-days > proof.json
+node scripts/witness.mjs verify proof.json "$SERVICE_ID"
+```
+
+Review first. To publish, POST only proof.json as application/json to `https://www.evidenode.com/v1/trust/witnesses` within 15 minutes. Free, no payment or authentication headers. No raw responses, private data, arbitrary URLs or extra fields. The statement includes the public key, purpose and explicit consent. Sign recursively key-sorted compact UTF-8 JSON with Ed25519. Keys and signatures are unpadded base64url. One per key, service and UTC day, at most 16 per service per day. HTTP 201 confirms publication. Check GET after ambiguous results. Statements are linkable and readable for seven days from the probe. Storage expires asynchronously after the day bucket closes plus seven days. Public copies may persist elsewhere.
