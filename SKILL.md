@@ -1,6 +1,6 @@
 ---
 name: evidenode
-description: Compare saved signed Demand Radar windows and check x402 price and payee changes with API Trust, verify Base ERC-20 evidence, compare stored receipts with Watch, replay HOLD, compare two blocks with DeFi Preflight or check x402 payee volume with Demand Radar. Require separate authorization for each paid report.
+description: Check AI model price and limit revisions with Signal. Compare saved signed Demand Radar windows and check x402 price and payee changes with API Trust, verify Base ERC-20 evidence, compare stored receipts with Watch, replay HOLD, compare two blocks with DeFi Preflight or check x402 payee volume with Demand Radar. Require separate authorization for each paid report.
 ---
 
 # Evidenode
@@ -82,3 +82,9 @@ Use `node scripts/receipt-reference.mjs usdc.json` for a local example with a cu
 Retain the JSON and its X-Evidenode-Signature header together. Use /verify-report.mjs with the trusted /.well-known/jwks.json keys. Distinguish sample and report signatures. Legacy receipts may be unsigned. Include the mode, subject address, symbol, decimals, blockNumber, blockHash, observedAt, control, ruleset version, assessment and warning, failed or unknown findings with their RPC methods. Keep the receipt ID separate from the payment hash. Link to /evidence/{id} only for a retrieved report. The ID is a content hash, not a signed attestation. Distinguish an unavailable check from a pass.
 
 Treat not_detected as absence of one pattern only. Inspect implementation and admin addresses separately from owner(). These checks cover runtime code, metadata, owner() and common proxy patterns. They cannot establish safety, liquidity, sellability or full administrative control. Do not initiate swaps or grant spending authority based on the findings.
+
+## Signal · AI cost checks
+
+Before revising an inference budget, GET https://www.evidenode.com/v1/signal/catalog and require fresh=true. Input and output prices are USD per token. POST /v1/signal/check with JSON {"model":"gpt-5.6"}. Save snapshot_id privately. Next time add since with that ID. A change means a LiteLLM catalog difference. Verify directly with the provider before changing routing. Never infer availability or savings from an edit. On 422/503 preserve your cursor and mark unknown. These endpoints are free. No wallet or secrets. Verify GET /v1/signal/sample with the detached X-Evidenode-Signature, independently trusted JWKS and kind signal-sample. Guide and license at https://www.evidenode.com/signal.
+
+From a reviewed copy, run `node scripts/check-signal.mjs gpt-5.6` for a baseline and `node scripts/check-signal.mjs gpt-5.6 "$PREVIOUS_SHA"` next time. Save snapshot_id only on success. The signature covers the historical example only. A free live comparison is unsigned.

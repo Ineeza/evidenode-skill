@@ -33,6 +33,8 @@ export function verifyReport(
       "demand-radar",
       "api-trust",
       "api-trust-sample",
+      "signal-sample",
+      "signal-change",
     ].includes(kind) ||
     typeof signature !== "string" ||
     !/^[a-zA-Z0-9_-]+\.\.[a-zA-Z0-9_-]{86}$/.test(signature)
@@ -41,6 +43,7 @@ export function verifyReport(
   const [head, , sig] = signature.split(".");
   const hdr = JSON.parse(Buffer.from(head, "base64url").toString("utf8"));
   if (
+    (kind === "signal-sample" || kind === "signal-change") !== (report?.reportType === "ai-price-change") ||
     (kind === "api-trust" || kind === "api-trust-sample") !==
       (report?.reportType === "api-trust") ||
     (kind === "demand-radar") !==
@@ -87,7 +90,7 @@ if (
     const [kind, report, signature, jwks] = process.argv.slice(2);
     if (!jwks)
       throw Error(
-        "Usage: node verify-report.mjs sample|report|protocol-change|demand-radar|api-trust|api-trust-sample report.json signature.txt trusted-jwks.json",
+        "Usage: node verify-report.mjs sample|report|protocol-change|demand-radar|api-trust|api-trust-sample|signal-sample|signal-change report.json signature.txt trusted-jwks.json",
       );
     const read = (p) => readFileSync(p, "utf8");
     console.log(
@@ -102,7 +105,7 @@ if (
     );
   } catch {
     console.error(
-      "Verification failed. Expected: sample|report|protocol-change|demand-radar|api-trust|api-trust-sample report.json signature.txt trusted-jwks.json",
+      "Verification failed. Expected: sample|report|protocol-change|demand-radar|api-trust|api-trust-sample|signal-sample|signal-change report.json signature.txt trusted-jwks.json",
     );
     process.exitCode = 1;
   }
