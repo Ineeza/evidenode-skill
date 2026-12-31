@@ -1,5 +1,7 @@
 # Evidenode for agents
 
+[Base token control card](https://www.evidenode.com/token-card) · See the proxy admin, implementation and owner call at one block. Export a saved signed Token Evidence bundle free. A new observation costs 0.02 USDC. [Offline instructions](TOKEN-CARD.md).
+
 What did a trading agent observe before a swap? Keep the Base block number, contract observations and raw RPC evidence alongside the agent's decision. A report covers ERC-20 metadata, bytecode, owner() and common proxy patterns. It cannot certify a token or simulate a trade.
 
 Check the signed issuer against your trusted origin and use blockTimestamp for state freshness. The USDC example is from 9 October 2026 at 19:21:41 UTC and was observed on 26 December. Older files remain verifiable without adding either field. Update the Watch helper to recognize both signed baseline IDs.

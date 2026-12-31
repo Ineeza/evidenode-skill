@@ -1,9 +1,11 @@
 ---
 name: evidenode
-description: Track AI token prices and inspect signed Signal history. Check AI model price and limit revisions with Signal. Compare saved signed Demand Radar windows and check x402 price and payee changes with API Trust, verify Base ERC-20 evidence, compare stored receipts with Watch, replay HOLD, compare two blocks with DeFi Preflight or check x402 payee volume with Demand Radar. Require separate authorization for each paid report.
+description: Export Base token control cards from signed reports. Track AI token prices and inspect signed Signal history. Check AI model price and limit revisions with Signal. Compare saved signed Demand Radar windows and check x402 price and payee changes with API Trust, verify Base ERC-20 evidence, compare stored receipts with Watch, replay HOLD, compare two blocks with DeFi Preflight or check x402 payee volume with Demand Radar. Require separate authorization for each paid report.
 ---
 
 # Evidenode
+
+[Base token control card](https://www.evidenode.com/token-card) · See the proxy admin, implementation and owner call at one block. Export a saved signed Token Evidence bundle free. A new observation costs 0.02 USDC. [Offline instructions](TOKEN-CARD.md).
 
 Run commands from the directory containing this SKILL.md. For a free unsigned Base USDC integration check run `node scripts/check.mjs`. For Evidenode operator QA only add `--integration-test` to mark the same check as internal. The quote sends a fixed source label (skill-check or release-check) for aggregate counts. No wallet or payment is needed. A historical sample does not establish current state.
 
