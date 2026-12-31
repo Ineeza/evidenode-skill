@@ -1,5 +1,7 @@
 # Evidenode for agents
 
+[Investigate high-activity x402 payees](https://www.evidenode.com/market#busy) · Find candidates free. Request six sampled pages for 0.10 USDC via Demand Radar with `sampleBusy: true`. Inspect multi-date senders beyond the largest source. [Agent instructions](BUSY.md).
+
 [Base token control card](https://www.evidenode.com/token-card) · See the proxy admin, implementation and owner call at one block. Export a saved signed Token Evidence bundle free. A new observation costs 0.02 USDC. [Offline instructions](TOKEN-CARD.md).
 
 What did a trading agent observe before a swap? Keep the Base block number, contract observations and raw RPC evidence alongside the agent's decision. A report covers ERC-20 metadata, bytecode, owner() and common proxy patterns. It cannot certify a token or simulate a trade.

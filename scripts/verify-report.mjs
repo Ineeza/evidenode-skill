@@ -53,7 +53,7 @@ export function verifyReport(
     (kind === "api-trust" || kind === "api-trust-sample") !==
       (report?.reportType === "api-trust") ||
     (kind === "demand-radar") !==
-      (report?.reportType === "base-demand-radar") ||
+      (["base-demand-radar", "base-demand-sample"].includes(report?.reportType)) ||
     (kind === "protocol-change") !==
       (report?.reportType === "defi-protocol-change-evidence") ||
     hdr.typ !== "evidenode-" + kind + "+jws" ||

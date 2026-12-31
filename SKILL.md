@@ -1,9 +1,11 @@
 ---
 name: evidenode
-description: Export Base token control cards from signed reports. Track AI token prices and inspect signed Signal history. Check AI model price and limit revisions with Signal. Compare saved signed Demand Radar windows and check x402 price and payee changes with API Trust, verify Base ERC-20 evidence, compare stored receipts with Watch, replay HOLD, compare two blocks with DeFi Preflight or check x402 payee volume with Demand Radar. Require separate authorization for each paid report.
+description: Sample high-volume Base USDC transfers by price and multi-day sender activity. Export Base token control cards from signed reports. Track AI token prices and inspect signed Signal history. Check AI model price and limit revisions with Signal. Compare saved signed Demand Radar windows and check x402 price and payee changes with API Trust, verify Base ERC-20 evidence, compare stored receipts with Watch, replay HOLD, compare two blocks with DeFi Preflight or check x402 payee volume with Demand Radar. Require separate authorization for each paid report.
 ---
 
 # Evidenode
+
+[Investigate high-activity x402 payees](https://www.evidenode.com/market#busy) · Find candidates free. Request six sampled pages for 0.10 USDC via Demand Radar with `sampleBusy: true`. Inspect multi-date senders beyond the largest source. [Agent instructions](BUSY.md).
 
 [Base token control card](https://www.evidenode.com/token-card) · See the proxy admin, implementation and owner call at one block. Export a saved signed Token Evidence bundle free. A new observation costs 0.02 USDC. [Offline instructions](TOKEN-CARD.md).
 
